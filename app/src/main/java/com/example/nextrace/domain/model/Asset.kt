@@ -10,6 +10,6 @@ data class Asset(
     val updatedAt: Long,
     val photoPath: String? = null,
     val qrBarcode: String? = null,
-    val isSynced: Boolean = false
+    val isSynced: Boolean = false,
+    val isDamaged: Boolean = false
 )
-

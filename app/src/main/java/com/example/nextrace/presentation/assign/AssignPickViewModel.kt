@@ -25,6 +25,7 @@ class AssignPickViewModel @Inject constructor(
             if (query.isBlank()) assetRepository.getAllAssets()
             else assetRepository.searchAssets(query)
         }
+        .map { list -> list.filter { !it.isDamaged } }
         .catch { emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -32,6 +33,5 @@ class AssignPickViewModel @Inject constructor(
         _searchQuery.value = q
     }
 }
-
 
 

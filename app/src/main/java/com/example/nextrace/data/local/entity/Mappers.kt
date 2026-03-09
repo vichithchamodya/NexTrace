@@ -3,6 +3,8 @@ package com.example.nextrace.data.local.entity
 import com.example.nextrace.domain.model.Asset
 import com.example.nextrace.domain.model.Assignment
 import com.example.nextrace.domain.model.Audit
+import com.example.nextrace.domain.model.DamageReport
+import com.example.nextrace.domain.model.DamageStatus
 
 fun AssetEntity.toDomain() = Asset(
     assetId = assetId,
@@ -14,7 +16,8 @@ fun AssetEntity.toDomain() = Asset(
     updatedAt = updatedAt,
     photoPath = photoPath,
     qrBarcode = qrBarcode,
-    isSynced = isSynced
+    isSynced = isSynced,
+    isDamaged = isDamaged
 )
 
 fun Asset.toEntity() = AssetEntity(
@@ -27,7 +30,8 @@ fun Asset.toEntity() = AssetEntity(
     updatedAt = updatedAt,
     photoPath = photoPath,
     qrBarcode = qrBarcode,
-    isSynced = isSynced
+    isSynced = isSynced,
+    isDamaged = isDamaged
 )
 
 fun AssignmentEntity.toDomain() = Assignment(
@@ -66,3 +70,26 @@ fun Audit.toEntity() = AuditEntity(
     isSynced = isSynced
 )
 
+fun DamageReportEntity.toDomain() = DamageReport(
+    reportId = reportId,
+    assetId = assetId,
+    assetName = assetName,
+    description = description,
+    status = DamageStatus.valueOf(status),
+    reportedAt = reportedAt,
+    resolvedAt = resolvedAt,
+    photoPath = photoPath,
+    isSynced = isSynced
+)
+
+fun DamageReport.toEntity() = DamageReportEntity(
+    reportId = reportId,
+    assetId = assetId,
+    assetName = assetName,
+    description = description,
+    status = status.name,
+    reportedAt = reportedAt,
+    resolvedAt = resolvedAt,
+    photoPath = photoPath,
+    isSynced = isSynced
+)

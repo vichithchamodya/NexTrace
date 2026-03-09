@@ -61,5 +61,8 @@ class AssetRepositoryImpl @Inject constructor(
     override suspend fun syncToFirestore() {
         firestoreDataSource.syncAll()
     }
-}
 
+    override suspend fun setDamagedFlag(assetId: String, isDamaged: Boolean) {
+        assetDao.setDamagedFlag(assetId, isDamaged)
+    }
+}

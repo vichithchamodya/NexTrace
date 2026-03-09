@@ -1,15 +1,21 @@
 package com.example.nextrace.presentation.assets
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
@@ -17,6 +23,8 @@ import com.example.nextrace.domain.model.Assignment
 import com.example.nextrace.domain.model.Audit
 import com.example.nextrace.presentation.common.ErrorStateBox
 import com.example.nextrace.presentation.common.LoadingStateBox
+import com.example.nextrace.ui.theme.TealAccent
+import com.example.nextrace.ui.theme.WarningOrange
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -28,6 +36,7 @@ fun AssetDetailScreen(
     onEdit: () -> Unit,
     onAssign: () -> Unit,
     onAudit: () -> Unit,
+    onReportDamage: () -> Unit,
     viewModel: AssetDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -38,18 +47,17 @@ fun AssetDetailScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
+            icon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
             title = { Text("Delete Asset") },
             text = { Text("This will permanently delete the asset and all its history.") },
             confirmButton = {
-                TextButton(onClick = {
-                    showDeleteDialog = false
-                    viewModel.deleteAsset(onDeleted = onBack)
-                }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
+                Button(
+                    onClick = { showDeleteDialog = false; viewModel.deleteAsset(onDeleted = onBack) },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
+                OutlinedButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
             }
         )
     }
@@ -57,20 +65,19 @@ fun AssetDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Asset Details") },
+                title = { Text("Asset Details", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
-                    IconButton(onClick = onEdit) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit")
-                    }
+                    IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit") }
                     IconButton(onClick = { showDeleteDialog = true }) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { padding ->
@@ -83,77 +90,122 @@ fun AssetDetailScreen(
                     modifier = Modifier
                         .padding(padding)
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     // Photo
                     if (asset.photoPath != null) {
-                        Card(modifier = Modifier.fillMaxWidth()) {
+                        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
                             AsyncImage(
                                 model = asset.photoPath,
                                 contentDescription = "Asset Photo",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(200.dp),
+                                modifier = Modifier.fillMaxWidth().height(220.dp),
                                 contentScale = ContentScale.Crop
                             )
                         }
                     }
 
                     // Asset Info Card
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(asset.name, style = MaterialTheme.typography.titleLarge)
-                            DetailRow("Category", asset.category)
-                            DetailRow("Serial Number", asset.serialNumber)
-                            DetailRow("Site / Location", asset.siteLocation)
-                            if (asset.qrBarcode != null) DetailRow("QR / Barcode", asset.qrBarcode)
-                            DetailRow("Created", formatTimestamp(asset.createdAt))
-                            DetailRow("Sync Status", if (asset.isSynced) "✓ Synced" else "⚠ Pending sync")
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(52.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.Inventory2, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                                }
+                                Column {
+                                    Text(asset.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(asset.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            DetailRow(Icons.Default.Tag, "Serial Number", asset.serialNumber)
+                            DetailRow(Icons.Default.LocationOn, "Site / Location", asset.siteLocation)
+                            if (asset.qrBarcode != null) DetailRow(Icons.Default.QrCode, "QR / Barcode", asset.qrBarcode)
+                            DetailRow(Icons.Default.CalendarToday, "Created", formatTimestamp(asset.createdAt))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(
+                                    if (asset.isSynced) Icons.Default.CloudDone else Icons.Default.CloudOff,
+                                    null,
+                                    tint = if (asset.isSynced) TealAccent else MaterialTheme.colorScheme.outline,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    if (asset.isSynced) "Synced to cloud" else "Pending sync",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (asset.isSynced) TealAccent else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
 
-                    // Action Buttons
+                    // Action buttons
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onAssign, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.PersonPin, null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Assign")
+                        Button(
+                            onClick = onAssign,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Default.PersonPin, null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Assign", fontWeight = FontWeight.SemiBold)
+                        }
+                        OutlinedButton(
+                            onClick = onAudit,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Default.VerifiedUser, null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Audit", fontWeight = FontWeight.SemiBold)
+                        }
                     }
-                    OutlinedButton(onClick = onAudit, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.Task, null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Audit")
-                    }
+
+                    // Report Damage button
+                    OutlinedButton(
+                        onClick = onReportDamage,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = WarningOrange),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, WarningOrange.copy(alpha = 0.6f))
+                    ) {
+                        Icon(Icons.Default.ReportProblem, null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Report Damage", fontWeight = FontWeight.SemiBold)
                     }
 
                     // Assignment History
-                    Text("Assignment History", style = MaterialTheme.typography.titleMedium)
+                    SectionHeader(Icons.Default.History, "Assignment History")
                     if (assignments.isEmpty()) {
-                        Text(
-                            "No assignments yet",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        EmptyHistoryChip("No assignments yet")
                     } else {
-                        assignments.forEach { assignment ->
-                            AssignmentHistoryItem(assignment)
-                        }
+                        assignments.forEach { AssignmentHistoryItem(it) }
                     }
 
                     // Audit History
-                    Text("Audit / Verification History", style = MaterialTheme.typography.titleMedium)
+                    SectionHeader(Icons.Default.VerifiedUser, "Audit / Verification History")
                     if (audits.isEmpty()) {
-                        Text(
-                            "No audits yet",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        EmptyHistoryChip("No audits yet")
                     } else {
-                        audits.forEach { audit ->
-                            AuditHistoryItem(audit)
-                        }
+                        audits.forEach { AuditHistoryItem(it) }
                     }
+
                     Spacer(modifier = Modifier.height(16.dp))
                 }
             }
@@ -162,15 +214,38 @@ fun AssetDetailScreen(
 }
 
 @Composable
-fun DetailRow(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth()) {
+fun SectionHeader(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+fun EmptyHistoryChip(text: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun DetailRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp).padding(top = 2.dp))
         Text(
             text = "$label: ",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(130.dp)
+            modifier = Modifier.width(110.dp)
         )
-        Text(text = value, style = MaterialTheme.typography.bodyMedium)
+        Text(text = value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -178,12 +253,16 @@ fun DetailRow(label: String, value: String) {
 fun AssignmentHistoryItem(assignment: Assignment) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Assigned to: ${assignment.assignedTo}", style = MaterialTheme.typography.bodyMedium)
-            if (assignment.projectName.isNotBlank()) Text("Project: ${assignment.projectName}", style = MaterialTheme.typography.bodySmall)
-            Text("At: ${formatTimestamp(assignment.assignedAt)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Default.PersonPin, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(assignment.assignedTo, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                if (assignment.projectName.isNotBlank()) Text("Project: ${assignment.projectName}", style = MaterialTheme.typography.bodySmall)
+                Text(formatTimestamp(assignment.assignedAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
         }
     }
 }
@@ -192,16 +271,18 @@ fun AssignmentHistoryItem(assignment: Assignment) {
 fun AuditHistoryItem(audit: Audit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("✓ Verified at: ${audit.verifiedSite}", style = MaterialTheme.typography.bodyMedium)
-            Text("On: ${formatTimestamp(audit.verifiedAt)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Default.VerifiedUser, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(20.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Verified at: ${audit.verifiedSite}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                Text(formatTimestamp(audit.verifiedAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
+            }
         }
     }
 }
 
 fun formatTimestamp(ts: Long): String =
     SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(ts))
-
-

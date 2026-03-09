@@ -17,5 +17,5 @@ interface AssetRepository {
     fun getAuditsByAsset(assetId: String): Flow<List<Audit>>
     suspend fun addAudit(audit: Audit)
     suspend fun syncToFirestore()
+    suspend fun setDamagedFlag(assetId: String, isDamaged: Boolean)
 }
-

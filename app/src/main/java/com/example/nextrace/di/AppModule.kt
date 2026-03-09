@@ -6,6 +6,7 @@ import com.example.nextrace.data.local.NexTraceDatabase
 import com.example.nextrace.data.local.dao.AssetDao
 import com.example.nextrace.data.local.dao.AssignmentDao
 import com.example.nextrace.data.local.dao.AuditDao
+import com.example.nextrace.data.local.dao.DamageReportDao
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Module
@@ -26,7 +27,9 @@ object AppModule {
             context,
             NexTraceDatabase::class.java,
             "nextrace_db"
-        ).build()
+        )
+            .addMigrations(NexTraceDatabase.MIGRATION_1_2, NexTraceDatabase.MIGRATION_2_3, NexTraceDatabase.MIGRATION_3_4)
+            .build()
 
     @Provides
     fun provideAssetDao(db: NexTraceDatabase): AssetDao = db.assetDao()
@@ -38,6 +41,9 @@ object AppModule {
     fun provideAuditDao(db: NexTraceDatabase): AuditDao = db.auditDao()
 
     @Provides
+    fun provideDamageReportDao(db: NexTraceDatabase): DamageReportDao = db.damageReportDao()
+
+    @Provides
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
 
@@ -45,4 +51,3 @@ object AppModule {
     @Singleton
     fun provideFirebaseFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
 }
-

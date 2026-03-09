@@ -73,4 +73,3 @@ class AuthViewModel @Inject constructor(
     }
 }
 
-

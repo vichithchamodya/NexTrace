@@ -65,4 +65,3 @@ class AssetListViewModel @Inject constructor(
     }
 }
 
-

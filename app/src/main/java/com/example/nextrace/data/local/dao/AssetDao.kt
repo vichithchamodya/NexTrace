@@ -39,5 +39,7 @@ interface AssetDao {
 
     @Query("UPDATE assets SET isSynced = 1 WHERE assetId = :assetId")
     suspend fun markAsSynced(assetId: String)
-}
 
+    @Query("UPDATE assets SET isDamaged = :isDamaged, isSynced = 0 WHERE assetId = :assetId")
+    suspend fun setDamagedFlag(assetId: String, isDamaged: Boolean)
+}
